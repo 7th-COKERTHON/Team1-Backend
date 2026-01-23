@@ -6,7 +6,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Entity
 @Getter
@@ -28,14 +28,14 @@ public class Image {
     private String blackImageUrl;
 
     @Column(nullable = false)
-    private LocalDateTime createdAt;
+    private LocalDate createdAt;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TimeSlot timeSlot;
 
     @Builder
-    public Image(Member member, String whiteImageUrl, String blackImageUrl, LocalDateTime createdAt, TimeSlot timeSlot) {
+    public Image(Member member, String whiteImageUrl, String blackImageUrl, LocalDate createdAt, TimeSlot timeSlot) {
         this.member = member;
         this.whiteImageUrl = whiteImageUrl;
         this.blackImageUrl = blackImageUrl;

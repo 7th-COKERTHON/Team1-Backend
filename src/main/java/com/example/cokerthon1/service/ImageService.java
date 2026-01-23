@@ -53,12 +53,15 @@ public class ImageService {
                 .orElseThrow(() -> new AppException(MEMBER_NOT_FOUND));
 
         LocalDateTime now = LocalDateTime.now();
-        TimeSlot currentTimeSlot = TimeSlot.from(now.toLocalTime());
+        LocalTime currentTime = now.toLocalTime();
+        TimeSlot currentTimeSlot = TimeSlot.from(currentTime);
 
-        LocalDateTime dayStart = getTimeSlotStart(now, currentTimeSlot);
-        LocalDateTime dayEnd = getTimeSlotEnd(now, currentTimeSlot);
+        // 오전 6시 이전이면 전날 날짜로 저장
+        LocalDate effectiveDate = currentTime.isBefore(LocalTime.of(6, 0))
+                ? now.toLocalDate().minusDays(1)
+                : now.toLocalDate();
 
-        if (imageRepository.existsByMemberAndTimeSlotAndCreatedAtBetween(member, currentTimeSlot, dayStart, dayEnd)) {
+        if (imageRepository.existsByMemberAndTimeSlotAndCreatedAt(member, currentTimeSlot, effectiveDate)) {
             throw new AppException(DUPLICATE_TIME_SLOT);
         }
 
@@ -69,7 +72,7 @@ public class ImageService {
                 .member(member)
                 .whiteImageUrl(whiteImageUrl)
                 .blackImageUrl(blackImageUrl)
-                .createdAt(now)
+                .createdAt(effectiveDate)
                 .timeSlot(currentTimeSlot)
                 .build();
 
@@ -92,39 +95,4 @@ public class ImageService {
         }
     }
 
-    private LocalDateTime getTimeSlotStart(LocalDateTime now, TimeSlot timeSlot) {
-        LocalDate today = now.toLocalDate();
-        if (timeSlot == TimeSlot.NIGHT) {
-            LocalTime time = now.toLocalTime();
-            if (time.isBefore(LocalTime.of(6, 0))) {
-                // 자정~05:59 -> 전날 18:00부터
-                return today.minusDays(1).atTime(18, 0);
-            } else {
-                // 18:00~23:59 -> 오늘 18:00부터
-                return today.atTime(18, 0);
-            }
-        }
-        if (timeSlot == TimeSlot.AM) {
-            return today.atTime(6, 0);
-        }
-        return today.atTime(12, 0);
-    }
-
-    private LocalDateTime getTimeSlotEnd(LocalDateTime now, TimeSlot timeSlot) {
-        LocalDate today = now.toLocalDate();
-        if (timeSlot == TimeSlot.NIGHT) {
-            LocalTime time = now.toLocalTime();
-            if (time.isBefore(LocalTime.of(6, 0))) {
-                // 자정~05:59 -> 오늘 05:59:59까지
-                return today.atTime(5, 59, 59);
-            } else {
-                // 18:00~23:59 -> 다음날 05:59:59까지
-                return today.plusDays(1).atTime(5, 59, 59);
-            }
-        }
-        if (timeSlot == TimeSlot.AM) {
-            return today.atTime(11, 59, 59);
-        }
-        return today.atTime(17, 59, 59);
-    }
 }

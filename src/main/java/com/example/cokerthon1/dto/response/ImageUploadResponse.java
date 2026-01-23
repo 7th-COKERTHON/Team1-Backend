@@ -5,7 +5,7 @@ import com.example.cokerthon1.domain.TimeSlot;
 import lombok.Builder;
 import lombok.Getter;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Getter
 @Builder
@@ -14,7 +14,7 @@ public class ImageUploadResponse {
     private String whiteImageUrl;
     private String blackImageUrl;
     private TimeSlot timeSlot;
-    private LocalDateTime createdAt;
+    private LocalDate createdAt;
 
     public static ImageUploadResponse from(Image image) {
         return ImageUploadResponse.builder()
