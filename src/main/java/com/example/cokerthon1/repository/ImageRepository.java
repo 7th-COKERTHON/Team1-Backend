@@ -27,4 +27,7 @@ public interface ImageRepository extends JpaRepository<Image, Long> {
             @Param("memberId") Long memberId, @Param("start") LocalDate start, @Param("end") LocalDate end);
 
     Optional<Image> findByMember_MemberIdAndCreatedAtAndTimeSlot(Long memberId, LocalDate createdAt, TimeSlot timeSlot);
+
+    @Query("SELECT i FROM Image i JOIN FETCH i.member ORDER BY i.createdAt DESC, i.imageId DESC")
+    List<Image> findAllWithMemberOrderByCreatedAtDesc();
 }
