@@ -3,6 +3,7 @@ package com.example.cokerthon1.service;
 import com.example.cokerthon1.domain.Image;
 import com.example.cokerthon1.domain.Member;
 import com.example.cokerthon1.domain.TimeSlot;
+import com.example.cokerthon1.dto.response.DailyImageResponse;
 import com.example.cokerthon1.dto.response.ImageUploadResponse;
 import com.example.cokerthon1.global.exception.AppException;
 import com.example.cokerthon1.repository.ImageRepository;
@@ -95,6 +96,41 @@ public class ImageService {
                 .stream()
                 .map(LocalDate::getDayOfMonth)
                 .toList();
+    }
+
+    public DailyImageResponse getImagesByDate(Long memberId, LocalDate date) {
+        memberRepository.findById(memberId)
+                .orElseThrow(() -> new AppException(MEMBER_NOT_FOUND));
+
+        DailyImageResponse.TimeSlotImage am = imageRepository
+                .findByMember_MemberIdAndCreatedAtAndTimeSlot(memberId, date, TimeSlot.AM)
+                .map(img -> DailyImageResponse.TimeSlotImage.builder()
+                        .whiteImageUrl(img.getWhiteImageUrl())
+                        .blackImageUrl(img.getBlackImageUrl())
+                        .build())
+                .orElse(null);
+
+        DailyImageResponse.TimeSlotImage pm = imageRepository
+                .findByMember_MemberIdAndCreatedAtAndTimeSlot(memberId, date, TimeSlot.PM)
+                .map(img -> DailyImageResponse.TimeSlotImage.builder()
+                        .whiteImageUrl(img.getWhiteImageUrl())
+                        .blackImageUrl(img.getBlackImageUrl())
+                        .build())
+                .orElse(null);
+
+        DailyImageResponse.TimeSlotImage night = imageRepository
+                .findByMember_MemberIdAndCreatedAtAndTimeSlot(memberId, date, TimeSlot.NIGHT)
+                .map(img -> DailyImageResponse.TimeSlotImage.builder()
+                        .whiteImageUrl(img.getWhiteImageUrl())
+                        .blackImageUrl(img.getBlackImageUrl())
+                        .build())
+                .orElse(null);
+
+        return DailyImageResponse.builder()
+                .am(am)
+                .pm(pm)
+                .night(night)
+                .build();
     }
 
     private String uploadToGcs(String prefix, MultipartFile file) {

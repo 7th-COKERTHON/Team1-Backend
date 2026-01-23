@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public interface ImageRepository extends JpaRepository<Image, Long> {
     boolean existsByMemberAndTimeSlotAndCreatedAt(
@@ -24,4 +25,6 @@ public interface ImageRepository extends JpaRepository<Image, Long> {
     """)
     List<LocalDate> findDistinctCreatedAtByMemberIdAndCreatedAtBetween(
             @Param("memberId") Long memberId, @Param("start") LocalDate start, @Param("end") LocalDate end);
+
+    Optional<Image> findByMember_MemberIdAndCreatedAtAndTimeSlot(Long memberId, LocalDate createdAt, TimeSlot timeSlot);
 }
