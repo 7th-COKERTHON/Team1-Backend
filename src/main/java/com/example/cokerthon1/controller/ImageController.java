@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -52,7 +53,7 @@ public class ImageController {
     })
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<DataResponse<ImageUploadResponse>> uploadImages(
-            @RequestParam("memberId") Long memberId,
+            @AuthenticationPrincipal Long memberId,
             @RequestPart("whiteImage") MultipartFile whiteImage,
             @RequestPart("blackImage") MultipartFile blackImage) {
         ImageUploadResponse response = imageService.uploadImages(memberId, whiteImage, blackImage);
@@ -67,7 +68,7 @@ public class ImageController {
     })
     @GetMapping("/month")
     public ResponseEntity<DataResponse<List<Integer>>> getImageDates(
-            @RequestParam("memberId") Long memberId,
+            @AuthenticationPrincipal Long memberId,
             @RequestParam("year") int year,
             @RequestParam("month") int month) {
         List<Integer> dates = imageService.getImageDatesByMonth(memberId, year, month);
@@ -82,7 +83,7 @@ public class ImageController {
     })
     @GetMapping("/daily")
     public ResponseEntity<DataResponse<DailyImageResponse>> getImagesByDate(
-            @RequestParam("memberId") Long memberId,
+            @AuthenticationPrincipal Long memberId,
             @RequestParam("date") LocalDate date) {
         DailyImageResponse response = imageService.getImagesByDate(memberId, date);
         return ResponseEntity.ok(DataResponse.from(response));
