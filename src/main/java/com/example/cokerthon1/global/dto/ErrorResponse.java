@@ -1,6 +1,5 @@
-package com.example.cokerthon1.global.config;
+package com.example.cokerthon1.global.dto;
 
-import com.example.cokerthon1.global.dto.BaseResponse;
 import com.example.cokerthon1.global.exception.ErrorCode;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.Getter;

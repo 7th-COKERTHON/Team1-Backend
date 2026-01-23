@@ -1,6 +1,5 @@
-package com.example.cokerthon1.global.config;
+package com.example.cokerthon1.global.dto;
 
-import com.example.cokerthon1.global.dto.BaseResponse;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
