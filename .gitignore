@@ -36,5 +36,8 @@ out/
 ### VS Code ###
 .vscode/
 
-
+# GCS 서비스 키
+cokerthon_gcs.json
+.claude
 .env
+.env.prod
