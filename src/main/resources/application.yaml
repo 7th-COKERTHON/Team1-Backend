@@ -12,3 +12,11 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+  cloud:
+    gcp:
+      storage:
+        credentials:
+          location: classpath:cokerthon_gcs.json
+        project-id: cokerthon
+        bucket: cokerthon-bucket
