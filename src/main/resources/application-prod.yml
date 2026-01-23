@@ -34,6 +34,7 @@ spring:
           google:
             client-id: ${CLIENT_ID}
             client-secret: ${CLIENT_SECRET}
+            redirect-uri: "https://13.209.67.216.nip.io/login/oauth2/code/google"
             scope:
               - profile
               - email
