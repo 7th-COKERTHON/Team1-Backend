@@ -16,6 +16,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/images")
 @RequiredArgsConstructor
@@ -53,5 +55,20 @@ public class ImageController {
             @RequestPart("blackImage") MultipartFile blackImage) {
         ImageUploadResponse response = imageService.uploadImages(memberId, whiteImage, blackImage);
         return ResponseEntity.ok(DataResponse.created(response));
+    }
+
+    @Operation(summary = "월별 이미지 촬영 날짜 조회", description = "해당 유저가 특정 년/월에 이미지를 촬영한 날짜 목록을 반환합니다.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "조회 성공"),
+            @ApiResponse(responseCode = "404", description = "회원을 찾을 수 없습니다. (MEMBER-001)",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    @GetMapping("/dates")
+    public ResponseEntity<DataResponse<List<Integer>>> getImageDates(
+            @RequestParam("memberId") Long memberId,
+            @RequestParam("year") int year,
+            @RequestParam("month") int month) {
+        List<Integer> dates = imageService.getImageDatesByMonth(memberId, year, month);
+        return ResponseEntity.ok(DataResponse.from(dates));
     }
 }

@@ -19,6 +19,8 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.YearMonth;
+import java.util.List;
 import java.util.UUID;
 
 import static com.example.cokerthon1.global.exception.CommonErrorCode.*;
@@ -79,6 +81,20 @@ public class ImageService {
         imageRepository.save(image);
 
         return ImageUploadResponse.from(image);
+    }
+
+    public List<Integer> getImageDatesByMonth(Long memberId, int year, int month) {
+        memberRepository.findById(memberId)
+                .orElseThrow(() -> new AppException(MEMBER_NOT_FOUND));
+
+        YearMonth yearMonth = YearMonth.of(year, month);
+        LocalDate start = yearMonth.atDay(1);
+        LocalDate end = yearMonth.atEndOfMonth();
+
+        return imageRepository.findDistinctCreatedAtByMemberIdAndCreatedAtBetween(memberId, start, end)
+                .stream()
+                .map(LocalDate::getDayOfMonth)
+                .toList();
     }
 
     private String uploadToGcs(String prefix, MultipartFile file) {

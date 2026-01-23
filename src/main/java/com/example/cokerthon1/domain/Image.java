@@ -27,7 +27,7 @@ public class Image {
     @Column(nullable = false)
     private String blackImageUrl;
 
-    @Column(nullable = false)
+    @Column(name = "created_at", nullable = false, columnDefinition = "date")
     private LocalDate createdAt;
 
     @Enumerated(EnumType.STRING)
