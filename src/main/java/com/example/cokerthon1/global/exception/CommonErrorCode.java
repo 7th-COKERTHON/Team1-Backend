@@ -25,6 +25,10 @@ public enum CommonErrorCode implements ErrorCode {
     ALREADY_PROCESSED_REQUEST(HttpStatus.BAD_REQUEST, "이미 처리된 친구 요청입니다.", "FRIEND-005"),
     INVALID_FRIEND_STATUS(HttpStatus.BAD_REQUEST, "ACCEPTED 또는 REJECTED만 가능합니다.", "FRIEND-006"),
 
+    INVALID_TOKEN(HttpStatus.UNAUTHORIZED, "유효하지 않은 토큰입니다.", "AUTH-002"),
+    INVALID_TOKEN_TYPE(HttpStatus.BAD_REQUEST, "올바른 토큰 타입이 아닙니다.", "AUTH-003"),
+    EMAIL_ALREADY_EXISTS(HttpStatus.CONFLICT, "이미 가입된 이메일입니다.", "MEMBER-002"),
+
     ;
 
 

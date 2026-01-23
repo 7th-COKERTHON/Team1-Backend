@@ -11,9 +11,9 @@ spring:
         bucket: cokerthon-bucket
 
   datasource:
-    url: jdbc:mysql://localhost:3306/cokerthon1?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+    url: jdbc:mysql://localhost:3306/cokerthon?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
     username: root
-    password: kkkimsehyen7941
+    password: cc29235521*
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
@@ -24,9 +24,21 @@ spring:
       hibernate:
         format_sql: true
         dialect: org.hibernate.dialect.MySQLDialect
-jwt:
-  secret: ${JWT_SECRET}
 
-oauth:
-  google:
-    client-id: ${GOOGLE_CLIENT_ID}
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${CLIENT_ID}
+            client-secret: ${CLIENT_SECRET}
+            scope:
+              - profile
+              - email
+
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+
+jwt:
+  secret: ${JWT_SECRET:your-secret-key-at-least-32-characters-long}
+  expiration: 86400000

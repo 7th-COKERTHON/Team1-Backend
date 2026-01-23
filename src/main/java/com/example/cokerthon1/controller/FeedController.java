@@ -5,7 +5,6 @@ import com.example.cokerthon1.global.dto.DataResponse;
 import com.example.cokerthon1.global.dto.ErrorResponse;
 import com.example.cokerthon1.service.FeedService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -13,8 +12,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -33,9 +32,9 @@ public class FeedController {
             @ApiResponse(responseCode = "404", description = "멤버를 찾을 수 없음",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    @GetMapping("/{memberId}")
+    @GetMapping("/list")
     public ResponseEntity<DataResponse<List<FeedResponse>>> getFeeds(
-            @Parameter(description = "조회 요청자 회원 ID") @PathVariable Long memberId) {
+            @AuthenticationPrincipal Long memberId) {
         List<FeedResponse> response = feedService.getFeeds(memberId);
         return ResponseEntity.ok(DataResponse.from(response));
     }
