@@ -1,0 +1,22 @@
+# 운영(prod) 환경 전용 설정
+# 실행 시: SPRING_PROFILES_ACTIVE=prod
+spring:
+  application:
+    name: hack1
+  datasource:
+    url: jdbc:mysql://mysql:3306/hack1?serverTimezone=Asia/Seoul
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+# 운영 환경 로그 설정
+logging:
+  level:
+    root: INFO
