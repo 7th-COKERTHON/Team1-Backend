@@ -20,7 +20,7 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
     private final JwtTokenProvider jwtTokenProvider;
 
     @Value("${app.frontend-url}")
-    private String frontendUrl;
+    private String frontendUrl; // 기본값 (Vercel 주소)
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request,
@@ -28,18 +28,27 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
                                         Authentication authentication) throws IOException, ServletException {
         CustomOAuth2User user = (CustomOAuth2User) authentication.getPrincipal();
 
+        // 1. 요청이 어디서 왔는지 확인 (프론트엔드 도메인 감지)
+        String referer = request.getHeader("Referer");
+        String baseRedirectUrl = frontendUrl; // 기본은 Vercel
+
+        // 만약 로컬 환경(localhost)에서 온 요청이라면 리다이렉트 베이스 주소를 로컬로 변경
+        if (referer != null && referer.contains("localhost")) {
+            baseRedirectUrl = "http://localhost:5173"; // 프론트 로컬 포트에 맞게 수정하세요 (3000 또는 5173 등)
+        }
+
         String targetUrl;
 
         if (user.isNewUser()) {
-            // 신규 회원 - 임시 토큰 발급 후 닉네임 설정 페이지로
+            // 신규 회원 - 감지된 baseRedirectUrl 사용
             String tempToken = jwtTokenProvider.createTempToken(user.getEmail(), user.getName());
-            targetUrl = UriComponentsBuilder.fromUriString(frontendUrl + "/signup/nickname")
+            targetUrl = UriComponentsBuilder.fromUriString(baseRedirectUrl + "/signup/nickname")
                     .queryParam("token", tempToken)
                     .build().toUriString();
         } else {
-            // 기존 회원 - 액세스 토큰 발급 후 피드로
+            // 기존 회원 - 감지된 baseRedirectUrl 사용
             String accessToken = jwtTokenProvider.createToken(user.getMemberId());
-            targetUrl = UriComponentsBuilder.fromUriString(frontendUrl + "/feed")
+            targetUrl = UriComponentsBuilder.fromUriString(baseRedirectUrl + "/feed")
                     .queryParam("token", accessToken)
                     .build().toUriString();
         }
