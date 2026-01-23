@@ -41,3 +41,5 @@ cokerthon_gcs.json
 .claude
 .env
 .env.prod
+
+application.yaml
