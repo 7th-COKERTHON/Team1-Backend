@@ -5,6 +5,9 @@ spring:
   cloud:
     gcp:
       storage:
+        credentials:
+          location: classpath:cokerthon_gcs.json
+        project-id: cokerthon
         bucket: cokerthon-bucket
 
   datasource:
@@ -27,11 +30,3 @@ jwt:
 oauth:
   google:
     client-id: ${GOOGLE_CLIENT_ID}
-
-  cloud:
-    gcp:
-      storage:
-        credentials:
-          location: classpath:cokerthon_gcs.json
-        project-id: cokerthon
-        bucket: cokerthon-bucket
