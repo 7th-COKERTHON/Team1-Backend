@@ -26,6 +26,8 @@ services:
     restart: on-failure
     env_file:
       - .env.prod
+    volumes:
+      - ./cokerthon_gcs.json:/cokerthon_gcs.json:ro
     depends_on:
       - mysql
     networks:
