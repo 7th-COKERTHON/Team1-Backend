@@ -1,6 +1,7 @@
 package com.example.cokerthon1.controller;
 
 import com.example.cokerthon1.dto.request.SignupRequest;
+import com.example.cokerthon1.dto.response.MemberSearchResponse;
 import com.example.cokerthon1.global.dto.DataResponse;
 import com.example.cokerthon1.global.dto.ErrorResponse;
 import com.example.cokerthon1.service.MemberService;
@@ -13,7 +14,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/members")
@@ -42,5 +46,15 @@ public class MemberController {
         String accessToken = memberService.signup(token, request);
 
         return ResponseEntity.ok(DataResponse.from(accessToken));
+    }
+
+    @Operation(summary = "친구 검색", description = "닉네임으로 회원을 검색하며, 나와의 친구 상태를 함께 반환합니다." +
+            "\"REQUESTED\", \"PENDING_APPROVAL\", \"NONE\", \"ACCEPTED\"")
+    @GetMapping("/search")
+    public ResponseEntity<DataResponse<List<MemberSearchResponse>>> searchMembers(
+            @RequestParam String nickname,
+            @AuthenticationPrincipal Long memberId) {
+        List<MemberSearchResponse> responses = memberService.searchMembers(nickname, memberId);
+        return ResponseEntity.ok(DataResponse.from(responses));
     }
 }

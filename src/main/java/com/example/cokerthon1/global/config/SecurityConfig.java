@@ -4,6 +4,7 @@ import com.example.cokerthon1.global.security.jwt.JwtAuthenticationFilter;
 import com.example.cokerthon1.global.security.oauth2.CustomOAuth2UserService;
 import com.example.cokerthon1.global.security.oauth2.OAuth2AuthenticationFailureHandler;
 import com.example.cokerthon1.global.security.oauth2.OAuth2AuthenticationSuccessHandler;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -37,10 +38,18 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .cors(Customizer.withDefaults()) // swagger 설정하다가 추가
+                .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
+                // 1. [핵심] 인증 실패 시 302 리다이렉트 대신 401 Unauthorized 응답 반환
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint((request, response, authException) -> {
+                            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                            response.setContentType("application/json;charset=UTF-8");
+                            response.getWriter().write("{\"message\":\"Unauthorized: Please Login\", \"status\":401}");
+                        })
                 )
                 .authorizeHttpRequests(authorizeRequests -> authorizeRequests
                         .requestMatchers("/", "/css/**", "/images/**", "/js/**", "/profile").permitAll()
@@ -65,20 +74,19 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // 1. 허용 도메인 명시 (프론트 배포 주소를 명확하게 추가)
+        // 1. 허용 도메인 명시
         configuration.setAllowedOrigins(List.of(
                 frontendUrl,
                 "http://localhost:5173",
                 "http://localhost:3000",
-                "https://imyeon-com.vercel.app" // 혹시 환경변수가 다를 수 있으니 직접 추가
+                "https://imyeon-com.vercel.app"
         ));
 
+        // 2. 모든 메서드 및 헤더 허용
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("*"));
 
-        // 2. AllowedHeaders를 "*"로 두는 것도 좋지만, 명시적으로 적어주면 더 확실함
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Cache-Control"));
-
-        // 3. 브라우저가 Authorization 헤더를 "볼 수 있게" 노출 (이게 없으면 프론트가 응답을 못 읽음)
+        // 3. [핵심] 프론트가 응답 헤더의 Authorization(토큰)을 읽을 수 있게 노출
         configuration.setExposedHeaders(List.of("Authorization"));
 
         configuration.setAllowCredentials(true);
