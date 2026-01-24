@@ -64,9 +64,23 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of(frontendUrl, "http://localhost:5173", "http://localhost:3000"));
+
+        // 1. 허용 도메인 명시 (프론트 배포 주소를 명확하게 추가)
+        configuration.setAllowedOrigins(List.of(
+                frontendUrl,
+                "http://localhost:5173",
+                "http://localhost:3000",
+                "https://imyeon-com.vercel.app" // 혹시 환경변수가 다를 수 있으니 직접 추가
+        ));
+
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("*"));
+
+        // 2. AllowedHeaders를 "*"로 두는 것도 좋지만, 명시적으로 적어주면 더 확실함
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Cache-Control"));
+
+        // 3. 브라우저가 Authorization 헤더를 "볼 수 있게" 노출 (이게 없으면 프론트가 응답을 못 읽음)
+        configuration.setExposedHeaders(List.of("Authorization"));
+
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 
